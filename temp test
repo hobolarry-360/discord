@@ -1,0 +1,58 @@
+/**
+ * GitHub to Discord Webhook Forwarder
+ * -----------------------------------
+ * This script listens for GitHub webhook events and forwards them to a Discord channel.
+ * Requires: Node.js 16+, npm install express axios body-parser
+ */
+
+const express = require("express");
+const axios = require("axios");
+const bodyParser = require("body-parser");
+
+const app = express();
+app.use(bodyParser.json());
+
+// Replace with your Discord webhook URL
+const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/XXXX/XXXXXXXX";
+
+// Basic endpoint to receive GitHub webhook POST requests
+app.post("/github", async (req, res) => {
+    try {
+        const event = req.headers["x-github-event"]; // e.g., "push", "issues"
+        const payload = req.body;
+
+        let message = `📢 **GitHub Event:** ${event}\n`;
+
+        // Example: Handle push events
+        if (event === "push") {
+            message += `**Repo:** ${payload.repository.full_name}\n`;
+            message += `**Pushed by:** ${payload.pusher.name}\n`;
+            message += `**Commit(s):**\n`;
+            payload.commits.forEach(commit => {
+                message += `- ${commit.message} (${commit.url})\n`;
+            });
+        } 
+        // Example: Handle issue events
+        else if (event === "issues") {
+            message += `**Action:** ${payload.action}\n`;
+            message += `**Issue:** ${payload.issue.title} (${payload.issue.html_url})\n`;
+        } 
+        else {
+            message += "Event type not specifically handled.";
+        }
+
+        // Send message to Discord
+        await axios.post(DISCORD_WEBHOOK_URL, { content: message });
+
+        res.status(200).send("Event forwarded to Discord.");
+    } catch (error) {
+        console.error("Error forwarding to Discord:", error.message);
+        res.status(500).send("Error forwarding event.");
+    }
+});
+
+// Start server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`GitHub → Discord webhook forwarder running on port ${PORT}`);
+});
