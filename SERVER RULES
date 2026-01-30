@@ -1,0 +1,56 @@
+// lockedRulesWebhook.js
+// Run with: node lockedRulesWebhook.js
+
+const fetch = require("node-fetch");
+
+const WEBHOOK_URL = "PASTE_YOUR_WEBHOOK_URL_HERE";
+
+const payload = {
+  username: "⚠️ SERVER RULES",
+  embeds: [
+    {
+      title: "🩸 SERVER RULES 🩸",
+      description:
+        "**READ BEFORE PARTICIPATING**\n\n" +
+        "This channel is **locked**. Failure to follow these rules may result in warnings, mutes, or bans.",
+      color: 0xff0000, // BLOOD RED
+      fields: [
+        {
+          name: "🟥 1 » Respect Everyone",
+          value: "No harassment, racism, hate speech, or threats. Zero tolerance."
+        },
+        {
+          name: "🟥 2 » No Spam or Flooding",
+          value: "Includes messages, emojis, links, or mentions."
+        },
+        {
+          name: "🟥 3 » Follow Discord TOS",
+          value: "Anything violating Discord's Terms of Service is forbidden."
+        },
+        {
+          name: "🟥 4 » Use Channels Correctly",
+          value: "Keep conversations in their appropriate channels."
+        },
+        {
+          name: "🟥 5 » Staff Have Final Say",
+          value: "Arguing with moderation decisions may result in punishment."
+        }
+      ],
+      footer: {
+        text: "🔒 This channel is read-only | Rules enforced at all times"
+      },
+      timestamp: new Date()
+    }
+  ]
+};
+
+fetch(WEBHOOK_URL, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+})
+  .then(res => {
+    if (res.ok) console.log("✅ Locked rules posted successfully!");
+    else console.error("❌ Failed to post rules");
+  })
+  .catch(err => console.error("Error:", err));
